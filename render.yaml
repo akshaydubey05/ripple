@@ -1,0 +1,22 @@
+# Render Blueprint — deploys the Go backend as a free web service.
+# In the Render dashboard: New → Blueprint → connect this repo → it reads this file.
+# You'll be prompted to fill the env vars marked `sync: false` (see README).
+services:
+  - type: web
+    name: ripple-api
+    runtime: go
+    plan: free
+    rootDir: backend
+    buildCommand: go build -o app ./cmd/server
+    startCommand: ./app
+    healthCheckPath: /health
+    envVars:
+      # Supabase Postgres connection string (Session pooler, sslmode=require).
+      - key: DATABASE_URL
+        sync: false
+      # Comma-separated allowed origins — set to your Vercel URL after step 3.
+      - key: CORS_ORIGINS
+        sync: false
+      # Free, no-key impact text. Set to "gemini" + add GEMINI_API_KEY if you have quota.
+      - key: AI_PROVIDER
+        value: template
