@@ -1,0 +1,130 @@
+@import 'tailwindcss';
+
+/* Fonts (Space Grotesk + JetBrains Mono) are loaded via <link> in index.html. */
+
+/* ---------------------------------------------------------------------------
+   NEO-BRUTALIST DESIGN TOKENS
+   Raw, high-contrast, exposed structure. Hard offset shadows, thick borders,
+   zero radius. The dark map is the hero; brutalist blocks sit on top of it.
+--------------------------------------------------------------------------- */
+@theme {
+  /* Surfaces */
+  --color-ink: #0a0a0a; /* near-black borders / text */
+  --color-void: #050608; /* app background behind the map */
+  --color-paper: #f4f3ec; /* brutalist panel fill (off-white) */
+  --color-paper-dim: #e6e4d8;
+  --color-panel: #0e1014; /* dark panel fill (over map) */
+  --color-panel-2: #14171d;
+
+  /* Accents */
+  --color-accent: #d8ff00; /* electric lime-yellow — primary */
+  --color-accent-2: #00e5ff; /* cyan secondary */
+  --color-hot: #ff3b30; /* alert / volcano red */
+
+  /* Event category colors */
+  --color-cat-wildfires: #ff5722;
+  --color-cat-severeStorms: #00b4ff;
+  --color-cat-volcanoes: #ff2d55;
+  --color-cat-seaLakeIce: #6fe3ff;
+  --color-cat-floods: #2979ff;
+  --color-cat-drought: #ffb300;
+  --color-cat-dustHaze: #c9a227;
+  --color-cat-earthquakes: #ff9100;
+  --color-cat-landslides: #a1887f;
+  --color-cat-snow: #e0f7ff;
+  --color-cat-manmade: #b388ff;
+  --color-cat-tempExtremes: #ff6e40;
+  --color-cat-waterColor: #26c6da;
+  --color-cat-unknown: #9e9e9e;
+
+  /* Typography */
+  --font-display: 'Space Grotesk', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  /* Brutalist hard shadows (no blur) */
+  --shadow-brutal: 6px 6px 0 0 var(--color-ink);
+  --shadow-brutal-sm: 3px 3px 0 0 var(--color-ink);
+  --shadow-brutal-lg: 10px 10px 0 0 var(--color-ink);
+  --shadow-brutal-accent: 6px 6px 0 0 var(--color-accent);
+}
+
+@layer base {
+  * {
+    border-color: var(--color-ink);
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+    margin: 0;
+  }
+
+  body {
+    background: var(--color-void);
+    color: var(--color-paper);
+    font-family: var(--font-mono);
+    -webkit-font-smoothing: antialiased;
+    overflow: hidden;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+  }
+
+  /* Thick accent focus ring — brutalist */
+  :focus-visible {
+    outline: 3px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+}
+
+@layer utilities {
+  /* Brutalist box: thick border + hard shadow, zero radius */
+  .brutal {
+    border: 3px solid var(--color-ink);
+    box-shadow: var(--shadow-brutal);
+    border-radius: 0;
+  }
+  .brutal-sm {
+    border: 2px solid var(--color-ink);
+    box-shadow: var(--shadow-brutal-sm);
+    border-radius: 0;
+  }
+
+  /* "Press" interaction: element shifts into its shadow */
+  .brutal-press {
+    transition:
+      transform 120ms ease,
+      box-shadow 120ms ease;
+  }
+  .brutal-press:hover {
+    transform: translate(2px, 2px);
+    box-shadow: 4px 4px 0 0 var(--color-ink);
+  }
+  .brutal-press:active {
+    transform: translate(6px, 6px);
+    box-shadow: 0 0 0 0 var(--color-ink);
+  }
+
+  /* Faint grid texture for the void background */
+  .grid-texture {
+    background-image:
+      linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+    background-size: 32px 32px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
