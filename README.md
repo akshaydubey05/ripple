@@ -42,22 +42,24 @@ The frontend talks to the Go API for all core data; a few keyless client-side lo
 
 ## APIs & data sources
 
+Runs entirely on free, open data sources — no paid API keys required (Gemini is the only optional key, and it falls back to templates without one).
+
 **Backend (server-side):**
-| API | Use | Key? |
-|---|---|---|
-| NASA EONET v3 | Wildfires, storms, volcanoes, floods, etc. | Keyless |
-| USGS Earthquakes | M4.5+ weekly GeoJSON feed | Keyless |
-| GDACS | Global disaster alerts | Keyless |
-| Yahoo Finance chart API | Commodity price series + % change | Keyless |
-| Google Gemini (optional) | Impact-explainer text (falls back to templates) | Key |
+| API | Use |
+|---|---|
+| NASA EONET v3 | Wildfires, storms, volcanoes, floods, etc. |
+| USGS Earthquakes | M4.5+ weekly GeoJSON feed |
+| GDACS | Global disaster alerts |
+| Yahoo Finance chart API | Commodity price series + % change |
+| Google Gemini (optional) | Impact-explainer text (falls back to templates) |
 
 **Frontend (client-side):**
-| API | Use | Key? |
-|---|---|---|
-| CARTO dark raster tiles | Map basemap | Keyless |
-| Browser Geolocation | Exact location (opt-in) | Built-in |
-| BigDataCloud | Reverse-geocode coords → city name | Keyless |
-| ipwho.is · geojs.io · ipapi.co | IP-based location fallback chain | Keyless |
+| API | Use |
+|---|---|
+| CARTO dark raster tiles | Map basemap |
+| Browser Geolocation | Exact location (opt-in) |
+| BigDataCloud | Reverse-geocode coords → city name |
+| ipwho.is · geojs.io · ipapi.co | IP-based location fallback chain |
 
 ---
 
