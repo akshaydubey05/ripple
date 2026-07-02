@@ -10,6 +10,7 @@ import (
 	"context"
 	"log"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/ripple/backend/internal/config"
@@ -24,10 +25,11 @@ type Source interface {
 }
 
 type Service struct {
-	cfg     *config.Config
-	store   *db.Store
-	sources []Source
-	mu      sync.Mutex
+	cfg        *config.Config
+	store      *db.Store
+	sources    []Source
+	mu         sync.Mutex
+	refreshing atomic.Bool // guards against overlapping background refreshes
 }
 
 func New(cfg *config.Config, store *db.Store, sources ...Source) *Service {
@@ -51,6 +53,45 @@ func (s *Service) isStale() (bool, error) {
 	}
 	ttl := time.Duration(s.cfg.EventsCacheTTLMinutes) * time.Minute
 	return time.Since(*newest) > ttl, nil
+}
+
+// EnsureFreshOnRead is the read-path entry point used by the events/ripples
+// handlers. If the store already holds data it returns immediately and, when
+// that data is stale, kicks off a background refresh — so a woken free-tier
+// instance serves its persisted cache instantly instead of blocking the request
+// on a multi-source refetch (which is what made cold starts feel like 3-4 min).
+// Only a completely empty store blocks, so the very first boot still returns
+// real data rather than an empty map.
+func (s *Service) EnsureFreshOnRead(ctx context.Context) {
+	newest, err := s.store.NewestUpdatedAt()
+	if err != nil {
+		log.Printf("ingest: read-path staleness check failed: %v", err)
+		return
+	}
+	if newest == nil {
+		s.EnsureFresh(ctx, false) // empty store: block once to populate it
+		return
+	}
+	s.refreshAsyncIfStale()
+}
+
+// refreshAsyncIfStale triggers a background refresh when the cache is stale,
+// coalescing so at most one runs at a time. It uses a detached context because
+// the triggering request's context is cancelled as soon as its response is sent.
+func (s *Service) refreshAsyncIfStale() {
+	stale, err := s.isStale()
+	if err != nil || !stale {
+		return
+	}
+	if !s.refreshing.CompareAndSwap(false, true) {
+		return // a refresh is already in flight
+	}
+	go func() {
+		defer s.refreshing.Store(false)
+		ctx, cancel := context.WithTimeout(context.Background(), 3*time.Minute)
+		defer cancel()
+		s.EnsureFresh(ctx, false)
+	}()
 }
 
 // EnsureFresh refetches every source if the cache is stale (or force is true).

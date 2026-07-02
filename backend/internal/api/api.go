@@ -114,7 +114,7 @@ func (s *Server) handleHealth(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) handleListEvents(w http.ResponseWriter, r *http.Request) {
-	s.ingest.EnsureFresh(r.Context(), false)
+	s.ingest.EnsureFreshOnRead(r.Context())
 
 	status := r.URL.Query().Get("status")
 	if status == "" {
@@ -218,7 +218,7 @@ func (s *Server) handlePrices(w http.ResponseWriter, r *http.Request) {
 // carrying at-risk commodities) for the current open events. The frontend draws
 // these as a faint global web, with the selected event's arcs animated on top.
 func (s *Server) handleRipples(w http.ResponseWriter, r *http.Request) {
-	s.ingest.EnsureFresh(r.Context(), false)
+	s.ingest.EnsureFreshOnRead(r.Context())
 
 	status := r.URL.Query().Get("status")
 	if status == "" {
